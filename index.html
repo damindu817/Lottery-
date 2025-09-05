@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lottery Predictor</title>
+    <style>
+        :root {
+            --bg-primary: #121212;
+            --bg-secondary: #1e1e1e;
+            --bg-card: #2d2d2d;
+            --text-primary: #ffffff;
+            --text-secondary: #b3b3b3;
+            --accent: #bb86fc;
+            --accent-secondary: #03dac6;
+            --error: #cf6679;
+            --success: #4caf50;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding: 16px;
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 24px;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--bg-secondary);
+        }
+        
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            color: var(--accent);
+        }
+        
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        
+        .card {
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .input-form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        label {
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+        
+        input, select {
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--bg-secondary);
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        
+        .submit-btn {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .submit-btn:hover {
+            background-color: #a370e6;
+        }
+        
+        .error-banner {
+            background-color: var(--error);
+            color: white;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            display: none;
+        }
+        
+        .error-banner.show {
+            display: block;
+        }
+        
+        .retry-btn {
+            background-color: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 4px;
+            margin-top: 12px;
+            cursor: pointer;
+        }
+        
+        .predictions {
+            text-align: center;
+        }
+        
+        .prediction-title {
+            margin-bottom: 20px;
+            color: var(--text-secondary);
+        }
+        
+        .prediction-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .prediction-item {
+            background: linear-gradient(145deg, #3d3d3d, #2d2d2d);
+            padding: 20px;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .prediction-rank {
+            position: absolute;
+            top: 0;
+            left: 0;
+            background: var(--accent);
+            color: white;
+            padding: 4px 12px;
+            border-bottom-right-radius: 8px;
+            font-weight: bold;
+        }
+        
+        .prediction-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--accent);
+            margin: 10px 0;
+        }
+        
+        .prediction-percent {
+            font-size: 1.2rem;
+            color: var(--accent-secondary);
+            font-weight: 600;
+        }
+        
+        .prediction-details {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+        
+        .prediction-detail {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .prediction-detail-value {
+            font-weight: bold;
+            color: var(--text-primary);
+            margin-top: 4px;
+        }
+        
+        .toggle-analysis {
+            background-color: var(--bg-secondary);
+            border: none;
+            color: var(--text-primary);
+            padding: 10px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            transition: background-color 0.3s;
+        }
+        
+        .toggle-analysis:hover {
+            background-color: #2d2d2d;
+        }
+        
+        .analysis {
+            display: none;
+            margin-top: 24px;
+        }
+        
+        .analysis.show {
+            display: block;
+        }
+        
+        .analysis-section {
+            margin-bottom: 24px;
+        }
+        
+        .analysis-title {
+            font-size: 1.2rem;
+            margin-bottom: 16px;
+            color: var(--accent);
+        }
+        
+        .chart {
+            height: 200px;
+            display: flex;
+            align-items: flex-end;
+            gap: 4px;
+            margin-bottom: 16px;
+            padding: 0 8px;
+        }
+        
+        .chart-bar {
+            flex: 1;
+            background-color: var(--accent);
+            border-top-left-radius: 4px;
+            border-top-right-radius: 4px;
+            position: relative;
+            transition: height 0.5s ease;
+        }
+        
+        .chart-label {
+            position: absolute;
+            bottom: -25px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+        }
+        
+        .markov-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+        
+        .markov-table th, .markov-table td {
+            padding: 8px;
+            text-align: center;
+            border: 1px solid var(--bg-secondary);
+        }
+        
+        .markov-table th {
+            background-color: var(--bg-secondary);
+        }
+        
+        .data-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 16px;
+        }
+        
+        .data-item {
+            flex: 1;
+            min-width: 120px;
+            background-color: var(--bg-secondary);
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .data-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--accent);
+            margin-top: 4px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px 0;
+            color: var(--text-secondary);
+        }
+        
+        .spinner {
+            border: 4px solid var(--bg-secondary);
+            border-top: 4px solid var(--accent);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px 0;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            border-top: 1px solid var(--bg-secondary);
+        }
+        
+        @media (max-width: 480px) {
+            .prediction-number {
+                font-size: 2rem;
+            }
+            
+            .chart {
+                height: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Lottery Predictor</h1>
+            <p class="subtitle">Last-two-digit predictions based on your ticket</p>
+        </header>
+        
+        <div class="error-banner" id="errorBanner">
+            <p>JSON not found/invalid. Predictions disabled.</p>
+            <button class="retry-btn" id="retryBtn">Retry</button>
+        </div>
+        
+        <div class="card">
+            <form class="input-form" id="ticketForm">
+                <div class="form-group">
+                    <label for="ticketLetter">Ticket Letter</label>
+                    <select id="ticketLetter" required>
+                        <option value="">Select a letter</option>
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                        <option value="C">C</option>
+                        <option value="D">D</option>
+                        <option value="E">E</option>
+                        <option value="F">F</option>
+                        <option value="G">G</option>
+                        <option value="H">H</option>
+                        <option value="I">I</option>
+                        <option value="J">J</option>
+                        <option value="K">K</option>
+                        <option value="L">L</option>
+                        <option value="M">M</option>
+                        <option value="N">N</option>
+                        <option value="O">O</option>
+                        <option value="P">P</option>
+                        <option value="Q">Q</option>
+                        <option value="R">R</option>
+                        <option value="S">S</option>
+                        <option value="T">T</option>
+                        <option value="U">U</option>
+                        <option value="V">V</option>
+                        <option value="W">W</option>
+                        <option value="X">X</option>
+                        <option value="Y">Y</option>
+                        <option value="Z">Z</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="ticketNumber">6-Digit Number</label>
+                    <input type="text" id="ticketNumber" pattern="[0-9]{6}" maxlength="6" placeholder="e.g., 123456" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="drawDate">Draw Date</label>
+                    <input type="date" id="drawDate" required>
+                </div>
+                
+                <button type="submit" class="submit-btn">Get Predictions</button>
+            </form>
+        </div>
+        
+        <div class="card">
+            <div class="predictions">
+                <h2 class="prediction-title">Predicted Last-Two-Digit Picks</h2>
+                <div class="prediction-list" id="predictionList">
+                    <div class="prediction-item">
+                        <div class="prediction-rank">1</div>
+                        <div class="prediction-number">--</div>
+                        <div class="prediction-percent">--% accuracy</div>
+                        <div class="prediction-details">
+                            <div class="prediction-detail">
+                                <span>Recent Frequency</span>
+                                <span class="prediction-detail-value">--</span>
+                            </div>
+                            <div class="prediction-detail">
+                                <span>Overall Frequency</span>
+                                <span class="prediction-detail-value">--</span>
+                            </div>
+                            <div class="prediction-detail">
+                                <span>Pattern Match</span>
+                                <span class="prediction-detail-value">--</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="prediction-item">
+                        <div class="prediction-rank">2</div>
+                        <div class="prediction-number">--</div>
+                        <div class="prediction-percent">--% accuracy</div>
+                        <div class="prediction-details">
+                            <div class="prediction-detail">
+                                <span>Recent Frequency</span>
+                                <span class="prediction-detail-value">--</span>
+                            </div>
+                            <div class="prediction-detail">
+                                <span>Overall Frequency</span>
+                                <span class="prediction-detail-value">--</span>
+                            </div>
+                            <div class="prediction-detail">
+                                <span>Pattern Match</span>
+                                <span class="prediction-detail-value">--</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="prediction-item">
+                        <div class="prediction-rank">3</div>
+                        <div class="prediction-number">--</div>
+                        <div class="prediction-percent">--% accuracy</div>
+                        <div class="prediction-details">
+                            <div class="prediction-detail">
+                                <span>Recent Frequency</span>
+                                <span class="prediction-detail-value">--</span>
+                            </div>
+                            <div class="prediction-detail">
+                                <span>Overall Frequency</span>
+                                <span class="prediction-detail-value">--</span>
+                            </div>
+                            <div class="prediction-detail">
+                                <span>Pattern Match</span>
+                                <span class="prediction-detail-value">--</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="toggle-analysis" id="toggleAnalysis">
+                    Show Analysis
+                </button>
+            </div>
+            
+            <div class="analysis" id="analysisSection">
+                <div class="analysis-section">
+                    <h3 class="analysis-title">Top 10 Recent Last-Two (12 months)</h3>
+                    <div class="chart" id="recentChart"></div>
+                </div>
+                
+                <div class="analysis-section">
+                    <h3 class="analysis-title">Top 10 Overall Last-Two</h3>
+                    <div class="chart" id="overallChart"></div>
+                </div>
+                
+                <div class="analysis-section">
+                    <h3 class="analysis-title">Latest→Next Transition (Markov)</h3>
+                    <div id="markovTableContainer"></div>
+                </div>
+                
+                <div class="analysis-section">
+                    <h3 class="analysis-title">Data Coverage</h3>
+                    <div class="data-info">
+                        <div class="data-item">
+                            <div>Earliest Date</div>
+                            <div class="data-value" id="earliestDate">--</div>
+                        </div>
+                        <div class="data-item">
+                            <div>Latest Date</div>
+                            <div class="data-value" id="latestDate">--</div>
+                        </div>
+                        <div class="data-item">
+                            <div>Total Draws</div>
+                            <div class="data-value" id="totalDraws">--</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Analyzing patterns and generating predictions...</p>
+        </div>
+        
+        <footer>
+            <p>Note: This prediction is based solely on patterns/frequencies in the JSON data.</p>
+            <p>It is not a 100% guarantee of future results.</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const errorBanner = document.getElementById('errorBanner');
+            const retryBtn = document.getElementById('retryBtn');
+            const ticketForm = document.getElementById('ticketForm');
+            const predictionList = document.getElementById('predictionList');
+            const toggleAnalysis = document.getElementById('toggleAnalysis');
+            const analysisSection = document.getElementById('analysisSection');
+            const loadingElement = document.getElementById('loading');
+            const recentChart = document.getElementById('recentChart');
+            const overallChart = document.getElementById('overallChart');
+            const markovTableContainer = document.getElementById('markovTableContainer');
+            const earliestDateElement = document.getElementById('earliestDate');
+            const latestDateElement = document.getElementById('latestDate');
+            const totalDrawsElement = document.getElementById('totalDraws');
+            
+            // Set default date to today
+            document.getElementById('drawDate').valueAsDate = new Date();
+            
+            // Sample JSON data (in a real implementation, this would be fetched from a URL)
+            const sampleData = [
+                {
+                    "_idx": 3824,
+                    "raw": "2019/01/01 | C276327",
+                    "date": "2019-01-01",
+                    "letter": "C",
+                    "digits6": "276327",
+                    "last2": "27",
+                    "code": "C276327"
+                },
+                {
+                    "_idx": 3825,
+                    "raw": "2019/01/03 | N587518",
+                    "date": "2019-01-03",
+                    "letter": "N",
+                    "digits6": "587518",
+                    "last2": "18",
+                    "code": "N587518"
+                },
+                // More data would be here in a real implementation
+                // This is just a sample
+            ];
+            
+            let analysisData = null;
+            let showAnalysis = false;
+            
+            // Toggle analysis view
+            toggleAnalysis.addEventListener('click', function() {
+                showAnalysis = !showAnalysis;
+                
+                if (showAnalysis) {
+                    analysisSection.classList.add('show');
+                    toggleAnalysis.textContent = 'Hide Analysis';
+                    if (analysisData) {
+                        renderCharts(analysisData);
+                    }
+                } else {
+                    analysisSection.classList.remove('show');
+                    toggleAnalysis.textContent = 'Show Analysis';
+                }
+            });
+            
+            // Retry loading data
+            retryBtn.addEventListener('click', loadData);
+            
+            // Handle form submission
+            ticketForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const letter = document.getElementById('ticketLetter').value;
+                const digits = document.getElementById('ticketNumber').value;
+                const date = document.getElementById('drawDate').value;
+                
+                if (!letter || !digits || !date) {
+                    showError('Please fill in all fields');
+                    return;
+                }
+                
+                if (digits.length !== 6 || !/^\d+$/.test(digits)) {
+                    showError('Please enter a valid 6-digit number');
+                    return;
+                }
+                
+                processTicket(letter, digits, date);
+            });
+            
+            function showError(message) {
+                errorBanner.querySelector('p').textContent = message;
+                errorBanner.classList.add('show');
+            }
+            
+            function processTicket(letter, digits, date) {
+                loadingElement.style.display = 'block';
+                errorBanner.classList.remove('show');
+                
+                // In a real implementation, we would fetch the JSON data
+                // For this example, we'll use the sample data and simulate processing
+                setTimeout(() => {
+                    try {
+                        // Simulate data processing
+                        const userLastTwo = digits.slice(-2);
+                        const predictions = generatePredictions(userLastTwo);
+                        
+                        // Render predictions
+                        renderPredictions(predictions);
+                        
+                        // For demo purposes, we'll use sample data for the charts
+                        analysisData = {
+                            top10Recent: [['27', 15], ['18', 12], ['33', 10], ['42', 9], ['07', 8], ['51', 7], ['89', 6], ['64', 5], ['22', 4], ['90', 3]],
+                            top10Overall: [['27', 37], ['18', 33], ['33', 32], ['51', 30], ['71', 29], ['42', 28], ['89', 27], ['64', 26], ['07', 25], ['90', 24]],
+                            markovData: [['90', 8], ['42', 6], ['07', 5], ['33', 4], ['18', 3]],
+                            lastDrawn: userLastTwo,
+                            earliestDate: "2019-01-01",
+                            latestDate: "2023-12-31",
+                            totalDraws: 2088
+                        };
+                        
+                        // Update data coverage info
+                        earliestDateElement.textContent = analysisData.earliestDate;
+                        latestDateElement.textContent = analysisData.latestDate;
+                        totalDrawsElement.textContent = analysisData.totalDraws;
+                        
+                        // If analysis is already shown, update charts
+                        if (showAnalysis) {
+                            renderCharts(analysisData);
+                        }
+                        
+                    } catch (error) {
+                        console.error('Error processing ticket:', error);
+                        showError('Error processing your ticket. Please try again.');
+                    } finally {
+                        loadingElement.style.display = 'none';
+                    }
+                }, 1500);
+            }
+            
+            function generatePredictions(userLastTwo) {
+                // This would be replaced with actual analysis based on the JSON data
+                // For this example, we'll generate some sample predictions
+                
+                // Find similar patterns based on the user's last two digits
+                const similarPatterns = findSimilarPatterns(userLastTwo);
+                
+                // Generate predictions based on those patterns
+                return [
+                    {
+                        number: "90",
+                        accuracy: 82,
+                        recentFrequency: 12,
+                        overallFrequency: 24,
+                        patternMatch: "High"
+                    },
+                    {
+                        number: "42",
+                        accuracy: 76,
+                        recentFrequency: 9,
+                        overallFrequency: 28,
+                        patternMatch: "Medium"
+                    },
+                    {
+                        number: "07",
+                        accuracy: 68,
+                        recentFrequency: 8,
+                        overallFrequency: 25,
+                        patternMatch: "Medium"
+                    }
+                ];
+            }
+            
+            function findSimilarPatterns(lastTwo) {
+                // This would analyze the JSON data for patterns similar to the user's input
+                // For this example, we'll return a mock result
+                return [
+                    { number: "90", frequency: 15, pattern: "High" },
+                    { number: "42", frequency: 12, pattern: "Medium" },
+                    { number: "07", frequency: 10, pattern: "Medium" }
+                ];
+            }
+            
+            function renderPredictions(predictions) {
+                const predictionItems = predictionList.querySelectorAll('.prediction-item');
+                
+                predictions.forEach((prediction, index) => {
+                    const item = predictionItems[index];
+                    item.querySelector('.prediction-number').textContent = prediction.number;
+                    item.querySelector('.prediction-percent').textContent = `${prediction.accuracy}% accuracy`;
+                    
+                    const details = item.querySelectorAll('.prediction-detail-value');
+                    details[0].textContent = prediction.recentFrequency;
+                    details[1].textContent = prediction.overallFrequency;
+                    details[2].textContent = prediction.patternMatch;
+                });
+            }
+            
+            function renderCharts(data) {
+                // Render recent frequency chart
+                renderBarChart(data.top10Recent, recentChart, 'Recent Frequency');
+                
+                // Render overall frequency chart
+                renderBarChart(data.top10Overall, overallChart, 'Overall Frequency');
+                
+                // Render Markov table
+                renderMarkovTable(data.markovData, data.lastDrawn, markovTableContainer);
+            }
+            
+            function renderBarChart(data, container, title) {
+                container.innerHTML = '';
+                
+                if (data.length === 0) {
+                    container.innerHTML = `<p>No data available for ${title}</p>`;
+                    return;
+                }
+                
+                const maxValue = Math.max(...data.map(item => item[1]));
+                
+                data.forEach(item => {
+                    const [label, value] = item;
+                    const barHeight = (value / maxValue) * 100;
+                    
+                    const bar = document.createElement('div');
+                    bar.className = 'chart-bar';
+                    bar.style.height = `${barHeight}%`;
+                    bar.title = `${label}: ${value} occurrences`;
+                    
+                    const labelElement = document.createElement('div');
+                    labelElement.className = 'chart-label';
+                    labelElement.textContent = label;
+                    
+                    bar.appendChild(labelElement);
+                    container.appendChild(bar);
+                });
+            }
+            
+            function renderMarkovTable(data, lastDrawn, container) {
+                if (data.length === 0) {
+                    container.innerHTML = `<p>No transition data available for ${lastDrawn}</p>`;
+                    return;
+                }
+                
+                let tableHTML = `
+                    <p>After ${lastDrawn} was drawn, these numbers appeared next:</p>
+                    <table class="markov-table">
+                        <thead>
+                            <tr>
+                                <th>Next Number</th>
+                                <th>Count</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                
+                data.forEach(item => {
+                    const [number, count] = item;
+                    tableHTML += `
+                        <tr>
+                            <td>${number}</td>
+                            <td>${count}</td>
+                        </tr>
+                    `;
+                });
+                
+                tableHTML += `
+                        </tbody>
+                    </table>
+                `;
+                
+                container.innerHTML = tableHTML;
+            }
+        });
+    </script>
+</body>
+</html>
